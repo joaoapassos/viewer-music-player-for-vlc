@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viewer music player</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+    
+    <div class="container" id="container"><!-- style="width: 550px; height: 150px;" -->
+        <div id="background"></div>
+        <img id="artwork" src="./imgs/img404.jpg" alt="Capa do Álbum">
+        <div class="info">
+            <h2 id="title">VLC Parado</h2>
+            <p id="artist">Nenhuma música tocando</p>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const artworkImage = document.getElementById('artwork');
+        const titleElement = document.getElementById('title');
+        const artistElement = document.getElementById('artist');
+        const container = document.getElementById("container");
+        const background = document.getElementById("background");
+        const limitString = 100;
+        // Ouve o evento 'song-update' que o servidor (index.js) envia
+        socket.on('song-update', (data) => {
+            console.log('Dados recebidos:', data);
+            titleElement.innerText = truncateText(data.title, limitString) || 'Música Desconhecida';
+            artistElement.innerText = truncateText(data.artist, limitString) || " " || 'Artista Desconhecido';
+            // Adiciona um timestamp para forçar o navegador a sempre recarregar a imagem
+            artworkImage.src = `${data.artwork_url}`;
+            background.style.backgroundImage = `url(${data.artwork_url})`;
+            if(data.title == "VLC Parado"){
+                console.log("none")
+                container.style.display = "none";
+            }else{
+                container.style.display = "flex";
+            }
+
+        });
+
+        function truncateText(text, maxLength) {
+            if (!text || text.length <= maxLength) return text;
+            let truncated = text.substring(0, maxLength);
+            truncated = truncated.trimEnd();
+            return truncated + '...';
+        }
+
+        function stylePage(){
+            const url = window.location.search;
+            const urlParams = new URLSearchParams(url);
+            let config = {
+                style: 0,
+                color: 0
+            };
+            if(urlParams.has("style")) config.style = urlParams.get("style");
+            if(urlParams.has("color")) config.color = urlParams.get("color");
+            
+            if(config.style === "simple") {
+                console.log("Simple style"); 
+                container.classList.add("simple");
+            }
+
+            const htmlElement = document.documentElement;
+            if(config.color === "white") {
+                console.log("Color white"); 
+                htmlElement.classList.add('white');
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', stylePage());
+        
+        </script>
+</body>
+</html>
